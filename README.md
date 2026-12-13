@@ -54,7 +54,7 @@ AMF and EFB compost. The **nursery** plan repeats Trichoderma every
 
 ## Share and Woo Brothers
 
-The share button (right of the tagline, under the language toggle) opens the
+The **Share this app** button (bottom of the Evidence tab) opens the
 standard Woo Brothers share box: a QR code of the app's address
 (https://stanleywoosweeleong.github.io/Ganoderma/), the **More apps:
 Woo Brothers · woobrothers.my** link, the address, **Share on WhatsApp**,

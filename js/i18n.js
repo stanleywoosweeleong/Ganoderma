@@ -270,6 +270,8 @@
     },
 
     'share.title': { en: 'Share this app', ms: 'Kongsi aplikasi ini', zh: '分享此应用' },
+    'share.cardH': { en: 'Found this useful?', ms: 'Berguna untuk anda?', zh: '觉得有用吗?' },
+    'share.cardP': { en: 'Share the app with other planters: QR code, WhatsApp or a link.', ms: 'Kongsi aplikasi ini dengan pekebun lain: kod QR, WhatsApp atau pautan.', zh: '把这个应用分享给其他种植者:二维码、WhatsApp 或链接。' },
     'share.close': { en: 'Close', ms: 'Tutup', zh: '关闭' },
     'share.hint': { en: 'Scan this code with a phone camera to open the app.', ms: 'Imbas kod ini dengan kamera telefon untuk membuka aplikasi.', zh: '用手机相机扫描此码即可打开应用。' },
     'share.moreApps': { en: 'More apps:', ms: 'Aplikasi lain:', zh: '更多应用:' },
