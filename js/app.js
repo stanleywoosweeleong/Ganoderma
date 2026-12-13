@@ -607,30 +607,61 @@
 
   // ── Offline + automatic updates. Degrades silently. ──
   // The service worker serves the saved copy instantly. On every launch,
-  // and whenever the app comes back to the foreground, we ask it to check
-  // the server; if any app file changed it replies "updated" and we show a
-  // toast offering a reload.
+  // and whenever the app comes back to the foreground, the page asks it to
+  // check the server and to say which saved version it now holds. If that
+  // differs from the version this page was opened from, the toast offers a
+  // reload, and offers it again on every return until the page is reloaded.
+  // An installed app on iPhone is seldom reloaded: iOS keeps the page in
+  // memory and resumes it for days, and can pause it (or stop the worker)
+  // before a one-off "updated" message arrives, so the page does not wait
+  // to be told.
+  function showToast() { $('toast').classList.add('show'); document.body.classList.add('has-toast'); }
   function registerSW() {
     $('toast-reload').addEventListener('click', function () { location.reload(); });
     $('toast-close').addEventListener('click', function () { $('toast').classList.remove('show'); document.body.classList.remove('has-toast'); });
     if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
-    function askForUpdate() {
-      if (navigator.onLine === false) return;
-      navigator.serviceWorker.ready.then(function (reg) {
-        if (reg.active) reg.active.postMessage('check');
-      }).catch(function () { /* ignore */ });
+    const sw = navigator.serviceWorker;
+    // The saved version this page was opened from. Unknown (null) when the
+    // page came from the network (first visit): then the first answer is
+    // taken as this page's version.
+    let mine = null;
+    let mineAsked = null;
+    function ask(type) {
+      return sw.ready.then(function (reg) {
+        if (!reg.active) return null;
+        return new Promise(function (resolve) {
+          const ch = new MessageChannel();
+          ch.port1.onmessage = function (e) { resolve(e.data && typeof e.data.version === 'string' ? e.data.version : null); };
+          reg.active.postMessage({ type: type }, [ch.port2]);
+          setTimeout(function () { resolve(null); }, 30000);
+        });
+      }).catch(function () { return null; });
     }
-    navigator.serviceWorker.addEventListener('message', function (ev) {
-      // 'updated' from the current worker; {type:'UPDATE_AVAILABLE'} from older installs
-      if (ev.data === 'updated' || (ev.data && ev.data.type === 'UPDATE_AVAILABLE')) { $('toast').classList.add('show'); document.body.classList.add('has-toast'); }
+    function compare(v) {
+      if (!v) return;
+      if (mine === null) { mine = v; return; }
+      if (v !== mine) showToast();
+    }
+    function askForUpdate() {
+      // Learn this page's own version first, so a check that installs an
+      // update cannot be mistaken for the version the page came from.
+      mineAsked.then(function () { return ask(navigator.onLine === false ? 'version' : 'check'); }).then(compare);
+    }
+    // Opened by the worker: the saved version right now is the one served.
+    mineAsked = sw.controller ? ask('version').then(function (v) { if (v) mine = v; }) : Promise.resolve();
+    sw.addEventListener('message', function (ev) {
+      // 'updated' from the worker; {type:'UPDATE_AVAILABLE'} from older installs
+      if (ev.data === 'updated' || (ev.data && ev.data.type === 'UPDATE_AVAILABLE')) mineAsked.then(function () { return ask('version'); }).then(compare);
     });
     function register() {
-      navigator.serviceWorker.register('./service-worker.js').then(askForUpdate).catch(function () { /* ignore */ });
+      sw.register('./service-worker.js').then(askForUpdate).catch(function () { /* ignore */ });
     }
     if (document.readyState === 'complete') register(); else window.addEventListener('load', register);
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible') askForUpdate();
     });
+    // iOS can restore a paused page from memory without a visibility change
+    window.addEventListener('pageshow', function (e) { if (e.persisted) askForUpdate(); });
   }
 
   init();

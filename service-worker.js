@@ -14,6 +14,9 @@
  *      a NEW cache (gbsr-shell-<timestamp>), add a completion marker last,
  *      make it the live cache, delete the older shells, then tell every
  *      open window "updated" so it can offer a reload.
+ *   4. The page also asks which snapshot is saved each time it opens or
+ *      comes back, and offers a reload while that differs from the one it
+ *      was opened from (iOS can pause the app and miss step 3).
  * The fetch handler only ever serves from the newest COMPLETE shell cache.
  * (Pattern adapted from the EM Brew Lab app.)
  */
@@ -105,12 +108,20 @@ function checkForUpdate(prune) {
 // downloaded the install fails and the browser retries later — the page
 // still works from the network meanwhile. An update check that finds an
 // existing snapshot keeps it.
+// When this worker replaces an older one and its download differs from the
+// saved app, open pages are told once it is active (see 'activate').
+let installResult = null;
 self.addEventListener('install', (e) => {
   e.waitUntil(checkForUpdate(false).then((r) => {
     if (r === 'failed') throw new Error('shell incomplete');
+    installResult = r;
     return self.skipWaiting();
   }));
 });
+
+function tellWindows() {
+  return self.clients.matchAll({ type: 'window' }).then((list) => list.forEach((c) => c.postMessage('updated')));
+}
 
 // activate: drop this app's caches that are not a complete snapshot
 // (including the old versioned gbsr-cache-… and gbsr-shell caches), then
@@ -121,6 +132,7 @@ self.addEventListener('activate', (e) => {
       .then((live) => caches.keys().then((keys) => Promise.all(keys.map((k) =>
         (k.indexOf(CACHE_PREFIX) === 0 && (!live || k !== live.name) ? caches.delete(k) : null)))))
       .then(() => self.clients.claim())
+      .then(() => (installResult === 'updated' ? tellWindows() : null))
   );
 });
 
@@ -143,12 +155,30 @@ self.addEventListener('fetch', (e) => {
   );
 });
 
-// "check" from a page: if a complete newer snapshot was installed, tell
-// every open window so each can offer a reload.
+// The saved version: the name of the live snapshot ('' if none yet). It
+// changes only when a complete download differs from the saved app.
+function savedVersion() {
+  return liveCache().then((live) => (live ? live.name : '')).catch(() => '');
+}
+
+// Messages from a page.
+//  - {type:'check'} with a reply port: refresh the app, then answer with
+//    the saved version. The page compares it with the version it was opened
+//    from and offers a reload whenever they differ, on every return to the
+//    app. An installed app on iPhone is seldom reloaded and iOS can pause it
+//    before a one-off message arrives, so a missed notice is not final.
+//  - {type:'version'} with a reply port: answer with the saved version only
+//    (no network: used offline and when the page first opens).
+//  - 'check' (pages from before this change): refresh, and if the app
+//    changed tell every window 'updated'.
 self.addEventListener('message', (e) => {
-  if (e.data !== 'check') return;
-  e.waitUntil(checkForUpdate(true).then((result) => {
-    if (result !== 'updated') return;
-    return self.clients.matchAll({ type: 'window' }).then((list) => list.forEach((c) => c.postMessage('updated')));
-  }));
+  const d = e.data, port = e.ports && e.ports[0];
+  const type = d === 'check' ? 'check' : (d && d.type);
+  if (type !== 'check' && type !== 'version') return;
+  const reply = () => (port ? savedVersion().then((v) => port.postMessage({ type: 'saved', version: v })) : null);
+  if (type === 'version') { e.waitUntil(reply()); return; }
+  e.waitUntil(checkForUpdate(true).then((result) => Promise.all([
+    result === 'updated' ? tellWindows() : null,
+    reply()
+  ])));
 });

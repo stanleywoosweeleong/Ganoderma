@@ -18,7 +18,7 @@ test('service worker caches every local script and icon index.html loads', () =>
 test('service worker has no manual version to bump and answers "check"', () => {
   const sw = read('service-worker.js');
   assert.ok(!/CACHE_VERSION/.test(sw));
-  assert.match(sw, /e\.data !== 'check'/);
+  assert.match(sw, /d === 'check'/);
   assert.match(sw, /postMessage\('updated'\)/);
 });
 

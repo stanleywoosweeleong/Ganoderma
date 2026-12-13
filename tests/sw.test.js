@@ -60,6 +60,12 @@ function makeEnv(files) {
     install: () => fire('install'),
     activate: () => fire('activate'),
     check: () => fire('message', { data: 'check' }),
+    // new-style request with a reply port; resolves with the reply
+    ask: async (type) => {
+      let got = null;
+      await fire('message', { data: { type }, ports: [{ postMessage: (m) => { got = m; } }] });
+      return got;
+    },
     get: async (url, mode) => {
       const res = await fire('fetch', { request: { method: 'GET', url: abs(url), mode: mode || 'no-cors' } });
       return res ? (await res).text() : null;
@@ -158,4 +164,46 @@ test('sw: an incomplete snapshot (no marker) is never served', async () => {
   // simulate a crash half-way through writing a newer snapshot
   env.stores.set('gbsr-shell-999999', new Map([[abs('./index.html'), 'html-half']]));
   assert.equal(await env.get('./', 'navigate'), 'html-v1');
+});
+
+// iPhone: the page asks which version is saved, on every open and return.
+test('sw: "version" answers the live snapshot without touching the network', async () => {
+  const env = await installed();
+  const live = env.shellCaches()[0];
+  env.net.clear(); // offline
+  const r = await env.ask('version');
+  assert.equal(r.type, 'saved');
+  assert.equal(r.version, live);
+});
+
+test('sw: "check" with a port answers the saved version, before and after an update', async () => {
+  const env = await installed();
+  const v1 = (await env.ask('check')).version;
+  assert.equal(v1, env.shellCaches()[0]);
+  env.net.set(abs('./index.html'), { status: 200, body: 'html-v2' });
+  const v2 = (await env.ask('check')).version;
+  assert.notEqual(v2, v1, 'new version reported');
+  assert.deepEqual(env.messages, ['updated'], 'open windows still told once');
+  // a later check has nothing new to download but still reports v2,
+  // so a page that missed "updated" (paused on iOS) can still see it
+  assert.equal((await env.ask('check')).version, v2);
+  assert.deepEqual(env.messages, ['updated']);
+});
+
+test('sw: a failed check still answers the version that is saved', async () => {
+  const env = await installed();
+  const v1 = env.shellCaches()[0];
+  env.net.clear();
+  assert.equal((await env.ask('check')).version, v1);
+});
+
+test('sw: a new worker that brings a changed app tells open windows once active', async () => {
+  const env = await installed();
+  // the same scope gets a new worker script; its install sees the new files
+  const env2files = Object.assign({}, V1, { './js/app.js': 'app-v2' });
+  for (const [k, v] of Object.entries(env2files)) env.net.set(abs(k), { status: 200, body: v });
+  await env.install();
+  assert.deepEqual(env.messages, [], 'not before it is active');
+  await env.activate();
+  assert.deepEqual(env.messages, ['updated']);
 });
