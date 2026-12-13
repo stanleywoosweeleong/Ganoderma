@@ -220,7 +220,9 @@
   }
   .stepno.evi svg { display: block; }
   /* Woo Brothers share box (app-share-box skill) */
-  .hdr-tools { flex: 0 1 auto; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; min-width: 0; }
+  /* share button: on the tagline line, right-aligned under the language toggle */
+  header .sub { display: flex; align-items: center; gap: 12px; max-width: 900px; margin: 10px auto 0; }
+  header .sub p { flex: 1; min-width: 0; margin: 0; }
   #shareBtn { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--accent); background: transparent;
     color: var(--accent); display: grid; place-items: center; cursor: pointer; padding: 0; }
   #shareBtn svg { width: 20px; height: 20px; }
@@ -270,16 +272,16 @@
 <header>
   <div class="row">
     <h1>Ganoderma<span class="en" data-i18n="app.short">BSR Manager</span></h1>
-    <div class="hdr-tools">
     <div class="langs" id="langs" role="group" aria-label="Language · 语言 · Bahasa">
       <button class="langbtn" type="button" data-lang="en" lang="en">EN</button>
       <button class="langbtn" type="button" data-lang="zh" lang="zh-Hans">中文</button>
       <button class="langbtn" type="button" data-lang="ms" lang="ms">BM</button>
     </div>
-      <button type="button" id="shareBtn" aria-haspopup="dialog" data-i18n-aria="share.title" aria-label="Share this app" data-i18n-title="share.title" title="Share this app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg></button>
-    </div>
   </div>
-  <p data-i18n="app.tagline"></p>
+  <div class="sub">
+    <p data-i18n="app.tagline"></p>
+    <button type="button" id="shareBtn" aria-haspopup="dialog" data-i18n-aria="share.title" aria-label="Share this app" data-i18n-title="share.title" title="Share this app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg></button>
+  </div>
 </header>
 
 <nav>
