@@ -269,6 +269,21 @@
       zh: '产品与价格来自 2026 年 11 月的网络搜索,可能有变。本应用与任何卖家无关。购买前请索取产品登记号及孢子/菌落数 (CFU)。'
     },
 
+    'share.title': { en: 'Share this app', ms: 'Kongsi aplikasi ini', zh: '分享此应用' },
+    'share.close': { en: 'Close', ms: 'Tutup', zh: '关闭' },
+    'share.hint': { en: 'Scan this code with a phone camera to open the app.', ms: 'Imbas kod ini dengan kamera telefon untuk membuka aplikasi.', zh: '用手机相机扫描此码即可打开应用。' },
+    'share.moreApps': { en: 'More apps:', ms: 'Aplikasi lain:', zh: '更多应用:' },
+    'share.wa': { en: 'Share on WhatsApp', ms: 'Kongsi di WhatsApp', zh: '通过 WhatsApp 分享' },
+    'share.copy': { en: 'Copy link', ms: 'Salin pautan', zh: '复制链接' },
+    'share.more': { en: 'More…', ms: 'Lagi…', zh: '更多…' },
+    'share.copied': { en: 'Link copied', ms: 'Pautan disalin', zh: '链接已复制' },
+    'share.copyFail': { en: "Couldn't copy automatically. The link is selected; copy it from there.", ms: 'Tidak dapat menyalin secara automatik. Pautan telah dipilih; salin dari situ.', zh: '无法自动复制。链接已选中,请手动复制。' },
+    'share.msg': {
+      en: 'Ganoderma BSR Manager: assess oil palms for basal stem rot, plan biocontrol batches, brew Trichoderma and track trials. Works offline.',
+      ms: 'Pengurus BSR Ganoderma: nilai kelapa sawit untuk reput pangkal batang, rancang kawalan biologi berperingkat, hasilkan Trichoderma dan jejak percubaan. Boleh digunakan tanpa internet.',
+      zh: '灵芝茎基腐病管理:评估油棕茎基腐病、规划多批次生防、自制木霉、追踪试验。可离线使用。'
+    },
+
     'update.ready': { en: 'A new version is ready.', ms: 'Versi baharu sedia.', zh: '新版本已就绪。' },
     'totop': { en: 'Back to top', ms: 'Kembali ke atas', zh: '回到顶部' },
     'update.dismiss': { en: 'Dismiss', ms: 'Tutup', zh: '关闭' },

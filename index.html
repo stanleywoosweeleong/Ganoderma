@@ -219,6 +219,45 @@
     .batch { scroll-margin-top: 12px; }
   }
   .stepno.evi svg { display: block; }
+  /* Woo Brothers share box (app-share-box skill) */
+  .hdr-tools { flex: 0 1 auto; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; min-width: 0; }
+  #shareBtn { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--accent); background: transparent;
+    color: var(--accent); display: grid; place-items: center; cursor: pointer; padding: 0; }
+  #shareBtn svg { width: 20px; height: 20px; }
+  #shareBtn:active { background: rgba(45,122,79,.12); }
+  #shareBtn:focus-visible, .sheet-x:focus-visible, .btn-wa:focus-visible, .btn-sec:focus-visible, .wb-link:focus-visible, .share-url:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .sheet { position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.45); display: grid; align-items: end; justify-items: center; }
+  .sheet[hidden] { display: none; }
+  .sheet-card { position: relative; width: min(440px, 100%); max-height: 92vh; max-height: 92dvh; overflow-y: auto; background: var(--surface); color: var(--text);
+    border-radius: 20px 20px 0 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px)); display: grid; justify-items: center; gap: 10px; text-align: center; }
+  @media (min-width: 600px) { .sheet { align-items: center; } .sheet-card { border-radius: 20px; } }
+  .sheet-x { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); display: grid; place-items: center; cursor: pointer; padding: 0; }
+  .sheet-x svg { width: 22px; height: 22px; }
+  .sheet-card h2 { margin: 4px 44px 0; font-size: 1.2rem; }
+  /* the QR always sits on pure white, or phones may not scan it */
+  .qr-box { background: #fff; padding: 12px; border-radius: 16px; width: min(232px, 66vw); box-shadow: 0 0 0 1px var(--border); }
+  .qr-box svg { display: block; width: 100%; height: auto; }
+  .sheet-card .hint { margin: 0; color: var(--muted); font-size: .92rem; }
+  .share-url { margin: 0; width: 100%; padding: 8px 10px; border-radius: 10px; background: var(--surface-2);
+    font: 600 .85rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; user-select: all; }
+  .share-actions { display: grid; gap: 8px; width: 100%; }
+  .btn-wa, .btn-sec { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 12px;
+    font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .btn-wa { background: #167a3d; color: #fff; border: 0; }
+  .btn-wa svg { width: 22px; height: 22px; }
+  .btn-sec { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+  .btn-sec[hidden] { display: none; }
+  .share-status { margin: 0; min-height: 1.4em; font-size: .9rem; color: var(--accent); }
+  .share-status.err { color: var(--bad); }
+  .wb-row { margin: -4px 0 4px; color: var(--muted); font-size: .92rem; }
+  .wb-link { font-weight: 700; color: var(--accent); white-space: nowrap; }
+  .wb-foot { max-width: 900px; margin: 0 auto; padding: 4px 16px 24px; text-align: center; }
+  .wb-foot .wb-row { margin: 0; }
+  body.sharing { overflow: hidden; }
+  @media print { #shareBtn, .sheet { display: none !important; } }
+  /* very narrow phones (320 px): keep the title, language pill and share button on screen */
+  @media (max-width: 360px) { header h1 { font-size: 25px; } .langbtn { padding: 8px 8px; } }
 
   @media print {
     header, nav, .btn, .no-print, #toast { display: none !important; }
@@ -231,10 +270,13 @@
 <header>
   <div class="row">
     <h1>Ganoderma<span class="en" data-i18n="app.short">BSR Manager</span></h1>
+    <div class="hdr-tools">
     <div class="langs" id="langs" role="group" aria-label="Language · 语言 · Bahasa">
       <button class="langbtn" type="button" data-lang="en" lang="en">EN</button>
       <button class="langbtn" type="button" data-lang="zh" lang="zh-Hans">中文</button>
       <button class="langbtn" type="button" data-lang="ms" lang="ms">BM</button>
+    </div>
+      <button type="button" id="shareBtn" aria-haspopup="dialog" data-i18n-aria="share.title" aria-label="Share this app" data-i18n-title="share.title" title="Share this app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg></button>
     </div>
   </div>
   <p data-i18n="app.tagline"></p>
@@ -371,7 +413,24 @@
     <div id="e-out"></div>
   </section>
 </main>
-
+<footer class="wb-foot" id="wbFoot"><p class="wb-row"><span class="wb-more" data-i18n="share.moreApps">More apps:</span> <a class="wb-link" href="https://woobrothers.my/" translate="no">Woo Brothers · woobrothers.my</a></p></footer>
+<!-- share box (Woo Brothers standard) -->
+<div id="shareDlg" class="sheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle" hidden>
+  <div class="sheet-card">
+    <button type="button" class="sheet-x" id="shareClose" data-i18n-aria="share.close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+    <h2 id="shareTitle" data-i18n="share.title">Share this app</h2>
+    <div class="qr-box"><!--QR--><svg class="qr" viewBox="0 0 37 37" role="img" aria-label="QR code: https://stanleywoosweeleong.github.io/Ganoderma/" shape-rendering="crispEdges"><rect width="37" height="37" fill="#fff"/><path d="M2 2h7v1h-7zM12 2h1v1h-1zM16 2h2v1h-2zM20 2h2v1h-2zM24 2h2v1h-2zM28 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM11 3h3v1h-3zM17 3h1v1h-1zM19 3h1v1h-1zM22 3h1v1h-1zM24 3h2v1h-2zM28 3h1v1h-1zM34 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM11 4h1v1h-1zM13 4h2v1h-2zM16 4h2v1h-2zM19 4h1v1h-1zM22 4h1v1h-1zM24 4h2v1h-2zM28 4h1v1h-1zM30 4h3v1h-3zM34 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM12 5h1v1h-1zM14 5h2v1h-2zM17 5h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM28 5h1v1h-1zM30 5h3v1h-3zM34 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM11 6h1v1h-1zM13 6h1v1h-1zM18 6h1v1h-1zM21 6h1v1h-1zM25 6h1v1h-1zM28 6h1v1h-1zM30 6h3v1h-3zM34 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h2v1h-2zM13 7h1v1h-1zM15 7h2v1h-2zM20 7h1v1h-1zM22 7h3v1h-3zM26 7h1v1h-1zM28 7h1v1h-1zM34 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h7v1h-7zM11 9h1v1h-1zM14 9h1v1h-1zM16 9h1v1h-1zM19 9h5v1h-5zM25 9h2v1h-2zM2 10h1v1h-1zM5 10h1v1h-1zM7 10h2v1h-2zM10 10h1v1h-1zM13 10h1v1h-1zM15 10h4v1h-4zM21 10h1v1h-1zM23 10h1v1h-1zM25 10h3v1h-3zM29 10h1v1h-1zM5 11h3v1h-3zM10 11h1v1h-1zM12 11h1v1h-1zM14 11h1v1h-1zM16 11h1v1h-1zM18 11h1v1h-1zM22 11h1v1h-1zM24 11h1v1h-1zM26 11h4v1h-4zM33 11h2v1h-2zM4 12h1v1h-1zM8 12h1v1h-1zM10 12h2v1h-2zM13 12h2v1h-2zM19 12h1v1h-1zM21 12h1v1h-1zM24 12h1v1h-1zM26 12h1v1h-1zM28 12h3v1h-3zM32 12h1v1h-1zM34 12h1v1h-1zM4 13h3v1h-3zM10 13h4v1h-4zM16 13h1v1h-1zM18 13h2v1h-2zM23 13h4v1h-4zM30 13h2v1h-2zM34 13h1v1h-1zM8 14h1v1h-1zM13 14h2v1h-2zM17 14h1v1h-1zM23 14h1v1h-1zM25 14h4v1h-4zM30 14h2v1h-2zM33 14h2v1h-2zM2 15h1v1h-1zM5 15h1v1h-1zM7 15h1v1h-1zM13 15h1v1h-1zM15 15h1v1h-1zM17 15h2v1h-2zM24 15h1v1h-1zM26 15h1v1h-1zM28 15h1v1h-1zM30 15h2v1h-2zM33 15h2v1h-2zM3 16h8v1h-8zM13 16h2v1h-2zM19 16h1v1h-1zM22 16h1v1h-1zM24 16h6v1h-6zM31 16h1v1h-1zM33 16h1v1h-1zM2 17h2v1h-2zM5 17h3v1h-3zM12 17h1v1h-1zM15 17h3v1h-3zM19 17h1v1h-1zM21 17h1v1h-1zM23 17h4v1h-4zM28 17h1v1h-1zM30 17h2v1h-2zM33 17h1v1h-1zM2 18h1v1h-1zM5 18h1v1h-1zM7 18h4v1h-4zM13 18h4v1h-4zM19 18h1v1h-1zM21 18h1v1h-1zM23 18h2v1h-2zM26 18h1v1h-1zM28 18h1v1h-1zM30 18h1v1h-1zM33 18h1v1h-1zM2 19h2v1h-2zM5 19h3v1h-3zM10 19h4v1h-4zM15 19h2v1h-2zM23 19h4v1h-4zM29 19h1v1h-1zM31 19h1v1h-1zM6 20h3v1h-3zM10 20h1v1h-1zM12 20h1v1h-1zM15 20h1v1h-1zM20 20h1v1h-1zM24 20h1v1h-1zM28 20h1v1h-1zM32 20h3v1h-3zM2 21h4v1h-4zM10 21h2v1h-2zM14 21h3v1h-3zM19 21h3v1h-3zM23 21h1v1h-1zM25 21h1v1h-1zM27 21h1v1h-1zM29 21h1v1h-1zM5 22h1v1h-1zM8 22h1v1h-1zM13 22h1v1h-1zM15 22h2v1h-2zM18 22h3v1h-3zM23 22h5v1h-5zM34 22h1v1h-1zM3 23h1v1h-1zM5 23h3v1h-3zM10 23h2v1h-2zM14 23h1v1h-1zM16 23h8v1h-8zM26 23h4v1h-4zM32 23h3v1h-3zM2 24h3v1h-3zM7 24h2v1h-2zM10 24h2v1h-2zM14 24h1v1h-1zM17 24h1v1h-1zM22 24h3v1h-3zM27 24h4v1h-4zM34 24h1v1h-1zM3 25h1v1h-1zM6 25h2v1h-2zM9 25h3v1h-3zM13 25h2v1h-2zM16 25h1v1h-1zM18 25h1v1h-1zM20 25h1v1h-1zM23 25h4v1h-4zM30 25h2v1h-2zM33 25h2v1h-2zM2 26h1v1h-1zM5 26h1v1h-1zM8 26h2v1h-2zM11 26h3v1h-3zM17 26h3v1h-3zM21 26h1v1h-1zM23 26h1v1h-1zM25 26h6v1h-6zM34 26h1v1h-1zM10 27h2v1h-2zM13 27h1v1h-1zM16 27h1v1h-1zM21 27h2v1h-2zM24 27h3v1h-3zM30 27h2v1h-2zM34 27h1v1h-1zM2 28h7v1h-7zM13 28h2v1h-2zM18 28h1v1h-1zM22 28h2v1h-2zM26 28h1v1h-1zM28 28h1v1h-1zM30 28h4v1h-4zM2 29h1v1h-1zM8 29h1v1h-1zM10 29h1v1h-1zM13 29h4v1h-4zM18 29h1v1h-1zM22 29h3v1h-3zM26 29h1v1h-1zM30 29h1v1h-1zM33 29h1v1h-1zM2 30h1v1h-1zM4 30h3v1h-3zM8 30h1v1h-1zM11 30h2v1h-2zM15 30h1v1h-1zM17 30h2v1h-2zM22 30h1v1h-1zM26 30h6v1h-6zM34 30h1v1h-1zM2 31h1v1h-1zM4 31h3v1h-3zM8 31h1v1h-1zM10 31h1v1h-1zM12 31h1v1h-1zM14 31h1v1h-1zM16 31h2v1h-2zM19 31h1v1h-1zM21 31h2v1h-2zM28 31h1v1h-1zM30 31h1v1h-1zM32 31h1v1h-1zM2 32h1v1h-1zM4 32h3v1h-3zM8 32h1v1h-1zM11 32h1v1h-1zM13 32h1v1h-1zM16 32h1v1h-1zM19 32h1v1h-1zM22 32h2v1h-2zM25 32h3v1h-3zM30 32h3v1h-3zM34 32h1v1h-1zM2 33h1v1h-1zM8 33h1v1h-1zM15 33h6v1h-6zM23 33h1v1h-1zM25 33h4v1h-4zM2 34h7v1h-7zM10 34h2v1h-2zM14 34h1v1h-1zM16 34h1v1h-1zM18 34h1v1h-1zM23 34h1v1h-1zM26 34h1v1h-1zM28 34h1v1h-1zM30 34h2v1h-2zM33 34h1v1h-1z" fill="#000"/></svg><!--/QR--></div>
+    <p class="hint" data-i18n="share.hint">Scan this code with a phone camera to open the app.</p>
+    <p class="wb-row"><span class="wb-more" data-i18n="share.moreApps">More apps:</span> <a class="wb-link" href="https://woobrothers.my/" translate="no">Woo Brothers · woobrothers.my</a></p>
+    <p id="shareUrl" class="share-url" tabindex="0" translate="no"></p>
+    <div class="share-actions">
+      <a id="shareWa" class="btn-wa" href="https://wa.me/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3Z"/></svg><span data-i18n="share.wa">Share on WhatsApp</span></a>
+      <button type="button" id="shareCopy" class="btn-sec" data-i18n="share.copy">Copy link</button>
+      <button type="button" id="shareMore" class="btn-sec" data-i18n="share.more" hidden>More…</button>
+    </div>
+    <p id="shareStatus" class="share-status" role="status" aria-live="polite"></p>
+  </div>
+</div>
 <!-- first-launch language picker (onboarding) -->
 <div id="langpick" role="dialog" aria-modal="true" aria-label="English · 中文 · Bahasa Melayu" tabindex="-1" hidden>
   <img src="icon-192.png" alt="">

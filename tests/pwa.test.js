@@ -72,3 +72,18 @@ test('phones get a fixed bottom tab bar with five equal columns', () => {
   assert.match(m[1], /grid-template-columns: repeat\(5, minmax\(0, 1fr\)\)/);
   assert.match(html, /data-tab="evidence"[^>]*><span class="stepno evi"/);
 });
+
+test('share box (app-share-box skill): button, dialog, QR, Woo Brothers link', () => {
+  const html = read('index.html');
+  const app = read('js/app.js');
+  const url = 'https://stanleywoosweeleong.github.io/Ganoderma/';
+  assert.match(html, /<button[^>]*id="shareBtn"[^>]*aria-haspopup="dialog"/);
+  assert.match(html, /<div id="shareDlg"[^>]*role="dialog"[^>]*aria-modal="true"[^>]*hidden>/);
+  for (const id of ['shareClose', 'shareUrl', 'shareWa', 'shareCopy', 'shareMore', 'shareStatus']) assert.ok(html.includes(`id="${id}"`), id);
+  const qr = html.match(/<!--QR-->([\s\S]*?)<!--\/QR-->/);
+  assert.ok(qr && qr[1].startsWith('<svg') && qr[1].includes(`aria-label="QR code: ${url}"`), 'QR embedded for the app address');
+  assert.ok(app.includes(`'${url}'`), 'share link is the live address');
+  const wb = [...html.matchAll(/<a class="wb-link" href="https:\/\/woobrothers\.my\/" translate="no">Woo Brothers · woobrothers\.my<\/a>/g)];
+  assert.equal(wb.length, 2, 'Woo Brothers link in the share box and the page footer');
+  assert.ok(!/woobrothers[^>]*nofollow/.test(html));
+});

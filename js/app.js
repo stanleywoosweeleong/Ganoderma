@@ -76,6 +76,7 @@
     });
     document.title = t('app.title');
     document.querySelectorAll('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+    document.querySelectorAll('[data-i18n-title]').forEach(function (el) { el.setAttribute('title', t(el.dataset.i18nTitle)); });
     document.querySelectorAll('[data-i18n-ph]').forEach(function (el) { el.setAttribute('placeholder', t(el.dataset.i18nPh)); });
     document.querySelectorAll('#langs [data-lang]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang));
@@ -531,7 +532,60 @@
     });
     syncTotop();
 
+    wireShare();
     registerSW();
+  }
+
+  // ── Share box (Woo Brothers standard, app-share-box skill) ──
+  // QR of the app's address (embedded SVG, works offline), the Woo Brothers
+  // link, the address, Share on WhatsApp, Copy link and, where the browser
+  // has a native share sheet, More…
+  const APP_URL = 'https://stanleywoosweeleong.github.io/Ganoderma/';
+  let shareBack = null;
+  const SHARE_INERT = ['header', 'nav', 'main', '#wbFoot', '#totop', '#toast'];
+  function shareSay(m, err) { const s = $('shareStatus'); s.classList.toggle('err', !!err); s.textContent = m; }
+  function shareInert(on) {
+    SHARE_INERT.forEach(function (sel) { const el = document.querySelector(sel); if (el) el.inert = on; });
+    document.body.classList.toggle('sharing', on);
+  }
+  function openShare() {
+    shareBack = document.activeElement;
+    $('shareUrl').textContent = APP_URL;
+    $('shareWa').href = 'https://wa.me/?text=' + encodeURIComponent(t('share.msg') + ' ' + APP_URL);
+    let native = false;
+    try { native = !!navigator.share && window.top === window; } catch (e) { /* cross-origin frame */ }
+    $('shareMore').hidden = !native;
+    shareSay('');
+    shareInert(true);
+    $('shareDlg').hidden = false;
+    setTimeout(function () { $('shareClose').focus(); }, 30);
+  }
+  function closeShare() {
+    if ($('shareDlg').hidden) return;
+    $('shareDlg').hidden = true;
+    shareInert(false);
+    if (shareBack && shareBack.focus) shareBack.focus();
+  }
+  function wireShare() {
+    $('shareBtn').addEventListener('click', openShare);
+    $('shareClose').addEventListener('click', closeShare);
+    $('shareDlg').addEventListener('click', function (e) { if (e.target === $('shareDlg')) closeShare(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeShare(); });
+    $('shareCopy').addEventListener('click', function () {
+      const u = $('shareUrl');
+      function fallback() {
+        u.focus();
+        const r = document.createRange(); r.selectNodeContents(u);
+        const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { /* ignore */ }
+        shareSay(ok ? t('share.copied') : t('share.copyFail'), !ok);
+      }
+      try { navigator.clipboard.writeText(APP_URL).then(function () { shareSay(t('share.copied')); }, fallback); } catch (e) { fallback(); }
+    });
+    $('shareMore').addEventListener('click', function () {
+      navigator.share({ title: t('app.title'), text: t('share.msg'), url: APP_URL }).catch(function () { /* cancelled */ });
+    });
   }
 
   // ── Language (saved until the user picks another) ──

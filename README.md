@@ -52,6 +52,20 @@ The **replant** plan (104 weeks) treats each planting hole with Trichoderma,
 AMF and EFB compost. The **nursery** plan repeats Trichoderma every
 12 weeks.
 
+## Share and Woo Brothers
+
+The share button (top right, next to the language toggle) opens the
+standard Woo Brothers share box: a QR code of the app's address
+(https://stanleywoosweeleong.github.io/Ganoderma/), the **More apps:
+Woo Brothers · woobrothers.my** link, the address, **Share on WhatsApp**,
+**Copy link** and, on phones, **More…** (the phone's own share sheet).
+The same link to https://woobrothers.my/ sits at the foot of the page.
+
+The QR code is embedded in `index.html` as SVG so it works offline; a
+print copy is in `qr.svg`. If the address changes, update `APP_URL` in
+`js/app.js` and `URL` in `tools/make_qr.py`, then run
+`pip install segno && python3 tools/make_qr.py`.
+
 ## Run it
 
 No build step. Serve the folder over HTTP:
@@ -113,6 +127,8 @@ js/app.js           browser wiring, storage, rendering
 tests/*.test.js     node:test suites
 service-worker.js   offline cache + update prompt
 manifest.json       PWA metadata
+qr.svg              print copy of the share QR code
+tools/make_qr.py    regenerates the QR code (needs segno)
 ```
 
 Data is stored only in the browser on that device (`localStorage`). Use
